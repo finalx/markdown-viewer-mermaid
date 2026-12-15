@@ -335,6 +335,12 @@ pre:has(> code.mermaid) {
   height: 100%;
 }
 
+/*the github theme hides <br> inside code blocks; Mermaid labels need it*/
+.markdown-body code.mermaid br,
+.markdown-theme code.mermaid br {
+  display: inline;
+}
+
 /*mermaid text bold effect*/
 svg[id^=mermaid] text {
   stroke: none !important;

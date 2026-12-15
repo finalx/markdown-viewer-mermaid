@@ -19,8 +19,13 @@ var mmd = (() => {
         state._themes[state.theme] === 'dark' ||
         (state._themes[state.theme] === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         ? 'dark' : 'default'
-      mermaid.initialize({theme})
-      mermaid.init({theme}, 'code.mermaid')
+      mermaid.initialize({startOnLoad: false, theme})
+      // Mermaid 12 lays flowcharts out with ELK by default. `run` replaces the
+      // deprecated `init`; errors are logged without leaving an unhandled
+      // rejection (one bad diagram does not stop the others from rendering).
+      mermaid.run({querySelector: 'code.mermaid'}).catch((error) => {
+        console.error('Mermaid failed to render a diagram', error)
+      })
       loaded = true
 
       var diagrams = Array.from(document.querySelectorAll('code.mermaid'))

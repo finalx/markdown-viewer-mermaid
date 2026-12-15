@@ -1,6 +1,12 @@
 
 # Change Log
 
+## v5.4 - 2026-12-15
+- update mermaid from v10.8.0 to v12.4.1
+- mermaid flowcharts use the ELK layout by default (orthogonal edges, fewer crossings)
+- replace the deprecated `mermaid.init` call with `mermaid.run` and log render errors
+- keep `<br/>` line breaks in mermaid labels (the github theme hides `<br>` inside code blocks)
+
 ## v5.3 - 2024-04-30
 - custom theme support
 - syntax highlighted raw markdown view
