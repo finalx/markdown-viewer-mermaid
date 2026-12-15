@@ -6,7 +6,9 @@ md.storage = ({compilers}) => {
 
   var defaults = md.storage.defaults(compilers)
 
-  var state = {}
+  // Start with defaults so background code that runs before the async
+  // storage.sync.get callback (icon, detect) has a complete state.
+  var state = JSON.parse(JSON.stringify(defaults))
 
   async function set (options) {
     await chrome.storage.sync.set(options)
