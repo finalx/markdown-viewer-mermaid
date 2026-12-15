@@ -6,6 +6,9 @@
 - mermaid flowcharts use the ELK layout by default (orthogonal edges, fewer crossings)
 - replace the deprecated `mermaid.init` call with `mermaid.run` and log render errors
 - keep `<br/>` line breaks in mermaid labels (the github theme hides `<br>` inside code blocks)
+- use a fork-specific Firefox add-on id (`markdown-viewer-mermaid@finalx`)
+- guard `importScripts` for Firefox background pages (Firefox loads the scripts from the manifest)
+- fix Firefox background compatibility: `storage.sync.get(null)`, callback-based tab messaging, Promise-based `scripting.executeScript`, and relative injection paths
 
 ## v5.3 - 2024-04-30
 - custom theme support

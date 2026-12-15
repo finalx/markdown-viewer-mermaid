@@ -13,7 +13,9 @@ md.storage = ({compilers}) => {
     Object.assign(state, options)
   }
 
-  chrome.storage.sync.get((res) => {
+  // Firefox can pass undefined when get() is called without keys.
+  chrome.storage.sync.get(null, (res) => {
+    res = res || {}
     md.storage.bug(res)
 
     Object.assign(state, JSON.parse(JSON.stringify(

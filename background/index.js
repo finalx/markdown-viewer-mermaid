@@ -1,19 +1,24 @@
 
-importScripts('/vendor/markdown-it.min.js')
-importScripts('/vendor/marked.min.js')
-importScripts('/vendor/remark.min.js')
-importScripts('/background/compilers/markdown-it.js')
-importScripts('/background/compilers/marked.js')
-importScripts('/background/compilers/remark.js')
+// Chrome MV3 service workers need these imports. Firefox loads the same files
+// as background scripts (manifest.firefox.json) and has no importScripts in a
+// background page, so only call it where it exists.
+if (typeof importScripts === 'function') {
+  importScripts('/vendor/markdown-it.min.js')
+  importScripts('/vendor/marked.min.js')
+  importScripts('/vendor/remark.min.js')
+  importScripts('/background/compilers/markdown-it.js')
+  importScripts('/background/compilers/marked.js')
+  importScripts('/background/compilers/remark.js')
 
-importScripts('/background/storage.js')
-importScripts('/background/webrequest.js')
-importScripts('/background/detect.js')
-importScripts('/background/inject.js')
-importScripts('/background/messages.js')
-importScripts('/background/mathjax.js')
-importScripts('/background/xhr.js')
-importScripts('/background/icon.js')
+  importScripts('/background/storage.js')
+  importScripts('/background/webrequest.js')
+  importScripts('/background/detect.js')
+  importScripts('/background/inject.js')
+  importScripts('/background/messages.js')
+  importScripts('/background/mathjax.js')
+  importScripts('/background/xhr.js')
+  importScripts('/background/icon.js')
+}
 
 ;(() => {
   var storage = md.storage(md)

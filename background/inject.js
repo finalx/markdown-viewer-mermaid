@@ -1,7 +1,18 @@
 
 md.inject = ({storage: {state}}) => (id) => {
 
-  chrome.scripting.executeScript({
+  var ignore = (call) => {
+    try {
+      var result = call()
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {})
+      }
+    } catch (error) {
+      // injection can be refused (e.g. no host permission)
+    }
+  }
+
+  ignore(() => chrome.scripting.executeScript({
     target: {tabId: id},
     args: [{
       theme: state.theme,
@@ -17,17 +28,17 @@ md.inject = ({storage: {state}}) => (id) => {
       args = _args
     },
     injectImmediately: true
-  })
+  }))
 
-  chrome.scripting.insertCSS({
+  ignore(() => chrome.scripting.insertCSS({
     target: {tabId: id},
     files: [
       '/content/index.css',
       '/content/themes.css',
-    ]
-  })
+    ].map((path) => path.replace(/^\//, ''))
+  }))
 
-  chrome.scripting.executeScript({
+  ignore(() => chrome.scripting.executeScript({
     target: {tabId: id},
     files: [
       '/vendor/mithril.min.js',
@@ -38,8 +49,8 @@ md.inject = ({storage: {state}}) => (id) => {
       '/content/index.js',
       '/content/scroll.js',
       state.content.autoreload && '/content/autoreload.js',
-    ].filter(Boolean).flat(),
+    ].filter(Boolean).flat().map((path) => path.replace(/^\//, '')),
     injectImmediately: true
-  })
+  }))
 
 }

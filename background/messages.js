@@ -30,18 +30,18 @@ md.messages = ({storage: {defaults, state, set}, compilers, mathjax, xhr, webreq
         target: {tabId: sender.tab.id},
         files: [
           `/vendor/prism/prism-${req.language}.min.js`,
-        ],
+        ].map((path) => path.replace(/^\//, '')),
         injectImmediately: true
-      }, sendResponse)
+      }).then(sendResponse).catch(() => sendResponse())
     }
     else if (req.message === 'mathjax') {
       chrome.scripting.executeScript({
         target: {tabId: sender.tab.id},
         files: [
           `/vendor/mathjax/extensions/${req.extension}.js`,
-        ],
+        ].map((path) => path.replace(/^\//, '')),
         injectImmediately: true
-      }, sendResponse)
+      }).then(sendResponse).catch(() => sendResponse())
     }
 
     // popup

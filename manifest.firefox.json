@@ -88,7 +88,7 @@
 
   "browser_specific_settings": {
     "gecko": {
-      "id": "markdown-viewer@outofindex.com",
+      "id": "markdown-viewer-mermaid@finalx",
       "strict_min_version": "110.0"
     }
   }

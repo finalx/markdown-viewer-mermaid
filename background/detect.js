@@ -11,14 +11,13 @@ md.detect = ({storage: {state}, inject}) => {
     else {
       var manifest = chrome.runtime.getManifest()
       if (manifest.browser_specific_settings && manifest.browser_specific_settings.gecko) {
-        if (!info.url) {
-          done('noop')
-        }
-        else {
-          chrome.tabs.sendMessage(id, {message: 'ping'})
-            .then(() => done('noop'))
-            .catch(() => done('load'))
-        }
+        // changeInfo/tab.url are not available without the tabs permission
+        // on Firefox; the loading event itself is enough to try injecting.
+        // Firefox's chrome.* namespace is callback based; do not assume
+        // chrome.tabs.sendMessage returns a Promise there.
+        chrome.tabs.sendMessage(id, {message: 'ping'}, () => {
+          done(chrome.runtime.lastError ? 'load' : 'noop')
+        })
       }
       else {
         done('load')
@@ -29,11 +28,14 @@ md.detect = ({storage: {state}, inject}) => {
   var tab = (id, info, tab) => {
 
     if (info.status === 'loading') {
-      ff(id, info, (action) => {
+      // changeInfo only carries `url` when the URL changed; fall back to the
+      // tab object, which Firefox always provides on a loading update.
+      ff(id, {url: info.url || (tab && tab.url)}, (action) => {
         if (action === 'noop') {
           return
         }
-        // try
+        // Firefox's scripting API is Promise based; Chrome returns a Promise
+        // in MV3 as well. Do not pass the callback form here.
         chrome.scripting.executeScript({
           target: {tabId: id},
           func: () =>
@@ -42,12 +44,7 @@ md.detect = ({storage: {state}, inject}) => {
               header: document.contentType,
               loaded: !!window.state,
             })
-        }, (res) => {
-          if (chrome.runtime.lastError) {
-            // origin not allowed
-            return
-          }
-
+        }).then((res) => {
           try {
             var win = JSON.parse(res[0].result)
             if (!win) {
@@ -73,6 +70,8 @@ md.detect = ({storage: {state}, inject}) => {
               inject(id)
             }
           }
+        }).catch(() => {
+          // origin not allowed, or the tab went away
         })
       })
     }
